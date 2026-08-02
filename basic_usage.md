@@ -43,4 +43,4 @@ initctl info service
 echo -e "password\npassword" | passwd user
 
 ### adding startup service
-echo service >> /system/scripts/00001-services
+echo 'echo "service" >> /system/tmp/services">> /system/scripts/00001-services
