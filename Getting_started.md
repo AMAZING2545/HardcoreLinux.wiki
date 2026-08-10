@@ -20,3 +20,55 @@ if your PC is older, uses x86_32 (i586/i686/iNetburst) or uses ARM/RISCV you wil
 if you have NVMe, then you need to compile the kernel with NVME as <*> and not <M>
 
 installation guide is still being written, but it will be similar to old Arch Linux
+
+## installation
+
+start by cloning the image to a installation media
+
+su -c "dd if=/path/to/image.img of=/dev/sdx bs=1M"
+
+now boot the media and select the first entry from the GRUB menu.
+login as root. the password is Hardcore
+
+type lsblk and locate your disk
+
+type dd if=/dev/sda of=/dev/sdx bs=1024 count=1024 to copy the GPT to the new disk
+
+type cgdisk and remove all partitions
+
+go to gdisk, enter expert mode and relocate the GPT to the end of the disk
+
+go back to cgdisk and create two partitions: a EFI/kernel partition (I recommend at least 50MB, but the bare minimum is 19MB)
+and a normal partition
+
+format the EFI partiton with mkfs.vfat
+
+format the system partition with mkfs.ext4
+
+make a directory in /tmp called EFI
+
+type mount /dev/sda1 /tmp/EFI
+
+type mount /dev/sdx1 /mnt
+
+now copy all contents form /tmp/EFI to /mnt
+
+(cd /tmp/EFI; tar cp $(ls)) | tar -xpvf - -C /mnt
+
+unmount /mnt and mount /dev/sdx2 to /mnt
+
+now copy the whole rootfs:
+
+tar cp bin home system usr etc lib lost+found no root sbin var | tar xpvf - -C /mnt
+
+now make the rest of the directories:
+
+(cd /mnt ;mkdir dev mnt proc sys run tmp)
+
+now reboot:
+
+sync
+
+umount /mnt
+
+echo b > /proc/sysrq-trigger
