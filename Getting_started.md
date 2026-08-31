@@ -32,34 +32,44 @@ login as root. the password is Hardcore
 
 type lsblk and locate your disk
 
-type dd if=/dev/sda of=/dev/sdx bs=1024 count=1024 to copy the GPT to the new disk
+### 1.2.0 and below: 
 
-type cgdisk and remove all partitions
+* type dd if=/dev/sda of=/dev/sdx bs=1024 count=1024 to copy the GPT to the new disk
 
-go to gdisk, enter expert mode and relocate the GPT to the end of the disk
+* type cgdisk and remove all partitions
 
-go back to cgdisk and create two partitions: a EFI/kernel partition (I recommend at least 50MB, but the bare minimum is 19MB)
+* go to gdisk, enter expert mode and relocate the GPT to the end of the disk
+
+### 1.3.0 and above:
+
+* proceed, EFISTUB does not need a bootloader
+
+go back to gdisk and create two partitions: a EFI/kernel partition (I recommend at least 30MB, but the bare minimum is 8MB)
 and a normal partition
 
-format the EFI partiton with mkfs.vfat
+format the EFI partiton with mdosfs
 
 format the system partition with mkfs.ext4
 
 make a directory in /tmp called EFI
 
-type mount /dev/sda1 /tmp/EFI
+type mount /dev/sda1 /tmp/EFI (for 1.3.0 is already mounted at /system/esp)
 
 type mount /dev/sdx1 /mnt
 
-now copy all contents form /tmp/EFI to /mnt
+now copy all contents form /tmp/EFI (or /system/esp) to /mnt
 
-(cd /tmp/EFI; tar cp $(ls)) | tar -xpvf - -C /mnt
+### 1.2.0 and below
+* (cd /tmp/EFI; tar cp $(ls)) | tar -xpvf - -C /mnt
+
+### 1.3.0 and above
+* (cd /system/esp; tar cp $(ls)) | tar -xpvf - -C /mnt
 
 unmount /mnt and mount /dev/sdx2 to /mnt
 
 now copy the whole rootfs:
 
-tar cp bin home system usr etc lib lost+found no root sbin var | tar xpvf - -C /mnt
+tar cp bin home system usr etc lib lost+found no root sbin var| tar xpvf - -C /mnt
 
 now make the rest of the directories:
 
